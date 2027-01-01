@@ -49,11 +49,14 @@ Stattdessen ist es sinnvoll, DNS-Abfragen direkt bei der Entstehung nach
 relevanten Kriterien zu aggregieren und in regelmäßigen Zeitabständen
 Statistiken darüber zu erzeugen.</p>
 <h2 id="coredns">CoreDNS</h2>
-<p>In vielen großen Netzen wird die DNS Serverimplementierug CoreDNS
+<p>In vielen großen Netzen wird die DNS Serverimplementierug
+<a href="https://coredns.io/">CoreDNS</a>
 eingesetzt.  CoreDNS ist in Go geschrieben, vergleichsweise schlank und
 leichtgewichtig, gilt als robust und durchsatzstark und unterstützt durch
 sein Plugin-System viele moderne Standards und Erweiterungen.</p>
-<p>Die Konfigurationsmöglichkeiten von CoreDNS bezüglich des Loggings sind allerdings sehr begrenzt. Das log Plugin bietet lediglich die Option, Log-Meldungen dieser drei Klassen ein- oder auszuschalten.</p>
+<p>Die Konfigurationsmöglichkeiten von CoreDNS bezüglich des Loggings sind
+allerdings sehr begrenzt.  Das log Plugin bietet lediglich die Option,
+Log-Meldungen dieser drei Klassen ein- oder auszuschalten.</p>
 <ul>
 <li>success - Erfolgreiche Abfragen (NOERROR)</li>
 <li>denial - Abgelehnte Abfragen, zu denen im DNS keine passenden Records existieren (NXDOMAIN)</li>
@@ -101,14 +104,16 @@ wird nicht direkt gestoppt, sondern kann auf die Terminierung von CoreDNS
 noch reagieren und die bis dahin angefallenen Statistiken noch ausgeben,
 bevor es sich selber beendet.</p>
 <h2 id="coredns-statistiken-im-checkmk-monitoring">CoreDNS Statistiken im Checkmk Monitoring</h2>
-<p>Wenn der Container mit Docker (oder Podman) ausgeführt wird und das Docker
-Monitoring Plugin von Checkmk installiert ist, werden die Statistiken von
+<p>Wenn der Container mit Docker (oder Podman) ausgeführt wird und das
+<a href="https://docs.checkmk.com/latest/en/monitoring_docker.html">Checkmk Docker Monitoring
+Plugin</a>
+installiert ist, werden die Statistiken von
 CoreLog auch in Form eines Checkmk Local Checks ausgegeben und sind in der
 Checkmk Monitoring Konsole unter den Check Items des jeweiligen Containers
 sichtbar.</p>
 <p>Dazu stellt das Image einen minimalen Checkmk Agent unter
-/usr/bin/check_mk_agent bereit.  Dieser gibt minimale Statusinformationen
-aus, um vom Docker Plugin als gültigen Agent erkannt zu werden, und enthält
+/usr/bin/check_mk_agent bereit.  Dieser gibt die nötigen Statusinformationen
+aus, um vom Docker Plugin als gültiger Agent erkannt zu werden, und enthält
 die statistische Auswertung als Checkmk Local Check.  Zusätzlich gibt der
 Agent auch die Prozessliste des Containers aus, so dass in Checkmk ein
 Monitoring der Prozesse CoreDNS und corelog.py eingerichtet werden kann.
