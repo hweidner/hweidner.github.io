@@ -49,7 +49,7 @@ Stattdessen ist es sinnvoll, DNS-Abfragen direkt bei der Entstehung nach
 relevanten Kriterien zu aggregieren und in regelmäßigen Zeitabständen
 Statistiken darüber zu erzeugen.</p>
 <h2 id="coredns">CoreDNS</h2>
-<p>In vielen großen Netzen wird die DNS Serverimplementierug
+<p>In vielen großen Netzen wird die DNS Serverimplementierung
 <a href="https://coredns.io/">CoreDNS</a>
 eingesetzt.  CoreDNS ist in Go geschrieben, vergleichsweise schlank und
 leichtgewichtig, gilt als robust und durchsatzstark und unterstützt durch
@@ -98,10 +98,10 @@ Antworttyp NOERROR oder NXDOMAIN ist, werden Client, Abfrageziel, Record-Typ
 und Status in-memory aggregiert, in allen anderen Fällen wird die Zeile
 direkt ausgegeben.  Wenn das Intervall von 5 Minuten überschritten wurde,
 wird die Statistik ausgegeben und die Zähler intern zurückgesetzt.</p>
-<p>Bei einem Stopp des Containers werden die entsrepchenden Linux-Signale der
+<p>Bei einem Stopp des Containers werden die entsprechenden Linux-Signale der
 Ausführungsumgebung abgefangen und an CoreDNS weitergegeben.  corelog.py
 wird nicht direkt gestoppt, sondern kann auf die Terminierung von CoreDNS
-noch reagieren und die bis dahin angefallenen Statistiken noch ausgeben,
+noch reagieren und die bis dahin angefallenen Statistiken ausgeben,
 bevor es sich selber beendet.</p>
 <h2 id="coredns-statistiken-im-checkmk-monitoring">CoreDNS Statistiken im Checkmk Monitoring</h2>
 <p>Wenn der Container mit Docker (oder Podman) ausgeführt wird und das
