@@ -2,13 +2,16 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
   xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
-    <loc>http://hweidner.de/</loc>
-    <lastmod>2026-11-18T23:03:59+01:00</lastmod>
+    <loc>http://hweidner.de/post/2027/corelog/</loc>
+    <lastmod>2027-01-01T15:53:52+01:00</lastmod>
   </url><url>
-    <loc>http://hweidner.de/post/2026/linux-swap/</loc>
-    <lastmod>2026-11-18T23:03:59+01:00</lastmod>
+    <loc>http://hweidner.de/</loc>
+    <lastmod>2027-01-01T15:53:52+01:00</lastmod>
   </url><url>
     <loc>http://hweidner.de/post/</loc>
+    <lastmod>2027-01-01T15:53:52+01:00</lastmod>
+  </url><url>
+    <loc>http://hweidner.de/post/2026/linux-swap/</loc>
     <lastmod>2026-11-18T23:03:59+01:00</lastmod>
   </url><url>
     <loc>http://hweidner.de/post/2026/arbeiten-2025-26/</loc>

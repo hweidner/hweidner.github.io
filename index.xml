@@ -7,8 +7,15 @@
     <generator>Hugo</generator>
     <language>en</language>
     <copyright>This work is licensed under a Creative Commons Attribution-ShareAlike 4.0 International License.</copyright>
-    <lastBuildDate>Wed, 18 Nov 2026 23:03:59 +0100</lastBuildDate>
+    <lastBuildDate>Fri, 01 Jan 2027 15:53:52 +0100</lastBuildDate>
     <atom:link href="http://hweidner.de/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>CoreDNS Logging konform zum BSI IT-Grundschutz</title>
+      <link>http://hweidner.de/post/2027/corelog/</link>
+      <pubDate>Fri, 01 Jan 2027 15:53:52 +0100</pubDate>
+      <guid>http://hweidner.de/post/2027/corelog/</guid>
+      <description>&lt;p&gt;Der BSI IT-Grundschutz stellt spezifische Anforderungen an das Logging von&#xA;DNS-Servern, die von CoreDNS nicht direkt erfüllt werden. CoreLog füllt&#xA;diese Lücke.&lt;/p&gt;</description>
+    </item>
     <item>
       <title>Linux und der Swap</title>
       <link>http://hweidner.de/post/2026/linux-swap/</link>

@@ -1,0 +1,131 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN" "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<title>CoreDNS Logging konform zum BSI IT-Grundschutz -hweidner.de</title>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta name="description" content="hweidner.de">
+<meta name="author" content="Harald Weidner">
+<meta name="keywords" content="keywords">
+<link rel="stylesheet" href="/css/styles.css" type="text/css">
+</head>
+<body>
+<p class="logo">hweidner.de<br>
+<span class="subtitle">Harald Weidner explaining the world.</span>
+</p>
+<div class="content">
+
+
+
+
+  <p class="date">2027-01-01 15:53</p>
+<h1>CoreDNS Logging konform zum BSI IT-Grundschutz</h1>
+
+
+<p>Der BSI IT-Grundschutz stellt spezifische Anforderungen an das Logging von
+DNS-Servern, die von CoreDNS nicht direkt erfüllt werden. CoreLog füllt
+diese Lücke.</p>
+<h2 id="bsi-it-grundschutz-und-dns-logging">BSI IT-Grundschutz und DNS Logging</h2>
+<p>Der IT-Grundschutz des BSI ist eine Methodik und ein Maßnahmenkatalog, der
+technische, organisatorische, infrastrukturelle und personelle Aspekte der
+IT-Sicherheit behandelt und konform zum internationalen Standard ISO/IEC
+27001 ist. Für deutsche Bundesbehörden ist die Umsetzung des
+IT-Grundschutz eine gesetzliche Vorgabe.</p>
+<p>Der IT-Grundschutz ist in Bausteine unterteilt.  Für DNS-Server relevant ist
+der Baustein APP 3.6.  Darin werden in Maßnahme A.7 die Anforderungen an das
+Logging eines DNS Servers konkretisiert.  Sie umfassen:</p>
+<ul>
+<li>Anzahl der DNS Abfragen insgesamt</li>
+<li>Anzahl der Fehler bei DNS Abfragen</li>
+<li>Fehler im Zusammenhang mit EDNS</li>
+<li>Fehler bezüglich Ablauf von Zonendaten, und</li>
+<li>fehlgeschlagene Zonentransfers</li>
+</ul>
+<p>Zusammengefasst sollen also alle Fehler einzeln geloggt werden, während von
+fehlerlosen Abfragen lediglich die Anzahl relevant für das Logging ist.</p>
+<p>In großen Installationen ist es normalerweise weder erforderlich noch
+zielführend, alle DNS-Abfragen einzeln zu loggen.  Die Log-Datenmenge wäre
+viel zu groß und aussagelos, echte Fehler würden darin untergehen.
+Stattdessen ist es sinnvoll, DNS-Abfragen direkt bei der Entstehung nach
+relevanten Kriterien zu aggregieren und in regelmäßigen Zeitabständen
+Statistiken darüber zu erzeugen.</p>
+<h2 id="coredns">CoreDNS</h2>
+<p>In vielen großen Netzen wird die DNS Serverimplementierug CoreDNS
+eingesetzt.  CoreDNS ist in Go geschrieben, vergleichsweise schlank und
+leichtgewichtig, gilt als robust und durchsatzstark und unterstützt durch
+sein Plugin-System viele moderne Standards und Erweiterungen.</p>
+<p>Die Konfigurationsmöglichkeiten von CoreDNS bezüglich des Loggings sind allerdings sehr begrenzt. Das log Plugin bietet lediglich die Option, Log-Meldungen dieser drei Klassen ein- oder auszuschalten.</p>
+<ul>
+<li>success - Erfolgreiche Abfragen (NOERROR)</li>
+<li>denial - Abgelehnte Abfragen, zu denen im DNS keine passenden Records existieren (NXDOMAIN)</li>
+<li>error - Alle Abfragen die zu Fehlern führten</li>
+</ul>
+<p>Erfolgreiche und abgelehnte Abfragen können daher nur gesamthaft oder gar
+nicht geloggt werden.  Eine Zusammenfassung und statistische Auswertung
+direkt an der Quelle unterstützt CoreDNS nicht.</p>
+<h2 id="was-corelog-bietet">Was CoreLog bietet</h2>
+<p><a href="https://github.com/hweidner/corelog">CoreLog</a>
+ist ein Image für einen OCI-kompatiblen Container, der mit Docker
+oder kompatiblen Engines ausgeführt werden kann (z.B.  Podman oder
+Kubernetes).  Er implementiert einen CoreDNS Server, dessen Logs
+entsprechend der Anforderungen des BSI ausgeleitet werden:</p>
+<ul>
+<li>Jeder Fehler wird direkt im Log ausgegeben.</li>
+<li>Erfolgreiche und abgelehnte Abfragen werden nicht einzeln geloggt, sondern intern zusammengefasst.</li>
+<li>Alle 5 Minuten wird eine Statistik über die Abfragen und Fehlerraten ausgegeben.</li>
+</ul>
+<p>Die statistische Auswertung beinhaltet</p>
+<ul>
+<li>die Anzahl der erfolgreichen, abgelehnten und fehlerhaften Abfragen sowie die Anzahl sonstiger Statusmeldungen, absolut und umgerechnet auf Anzahl pro Minute</li>
+<li>Die TOP 10 der häufigsten Clients und abgefragte Records bei erfolgreichen und abgelehnten Abfragen</li>
+<li>Die TOP 10 der angefragten Record-Typen</li>
+</ul>
+<h2 id="wie-corelog-arbeitet">Wie CoreLog arbeitet</h2>
+<p>Innerhalb des Containers werden bei CoreLog zwei Prozesse gestartet, CoreDNS
+und das Python Skript corelog.py.  Beide sind über eine Linux-Pipe
+miteinander verbunden, so dass die Standardausgabe von CoreDNS direkt mit
+der Standardeingabe von corelog.py verbunden ist.</p>
+<p>CoreDNS wird mit einer mitgelieferten, einfachen Konfigurationsdatei
+gestartet.  Diese kann beim Containerstart durch einen Docker Volume Mount
+überschrieben werden, so dass die Konfiguration und insbesondere die
+bereitgestellten Zonen und Weiterleitungsregeln an eigene Bedürfnisse
+angepasst werden kann.</p>
+<p>Das Skipt corelog.py analysiert die Ausgabe von CoreDNS Zeile für Zeile.
+Wenn die Zeile dem Standard-Logformat von CoreDNS entspricht und der
+Antworttyp NOERROR oder NXDOMAIN ist, werden Client, Abfrageziel, Record-Typ
+und Status in-memory aggregiert, in allen anderen Fällen wird die Zeile
+direkt ausgegeben.  Wenn das Intervall von 5 Minuten überschritten wurde,
+wird die Statistik ausgegeben und die Zähler intern zurückgesetzt.</p>
+<p>Bei einem Stopp des Containers werden die entsrepchenden Linux-Signale der
+Ausführungsumgebung abgefangen und an CoreDNS weitergegeben.  corelog.py
+wird nicht direkt gestoppt, sondern kann auf die Terminierung von CoreDNS
+noch reagieren und die bis dahin angefallenen Statistiken noch ausgeben,
+bevor es sich selber beendet.</p>
+<h2 id="coredns-statistiken-im-checkmk-monitoring">CoreDNS Statistiken im Checkmk Monitoring</h2>
+<p>Wenn der Container mit Docker (oder Podman) ausgeführt wird und das Docker
+Monitoring Plugin von Checkmk installiert ist, werden die Statistiken von
+CoreLog auch in Form eines Checkmk Local Checks ausgegeben und sind in der
+Checkmk Monitoring Konsole unter den Check Items des jeweiligen Containers
+sichtbar.</p>
+<p>Dazu stellt das Image einen minimalen Checkmk Agent unter
+/usr/bin/check_mk_agent bereit.  Dieser gibt minimale Statusinformationen
+aus, um vom Docker Plugin als gültigen Agent erkannt zu werden, und enthält
+die statistische Auswertung als Checkmk Local Check.  Zusätzlich gibt der
+Agent auch die Prozessliste des Containers aus, so dass in Checkmk ein
+Monitoring der Prozesse CoreDNS und corelog.py eingerichtet werden kann.
+Daraus geht dann beispielsweise hervor, wie viel CPU-Zeit und RAM die beiden
+Prozesse einzeln verbrauchen, während das Standard Docker-Monitoring dies
+nur für den Container insgesamt ermittelt.</p>
+<h2 id="mit-lizenz-für-maximale-freiheit">MIT Lizenz für maximale Freiheit</h2>
+<p>CoreLog wird unter der MIT Lizenz bereitgestellt.  Diese zählt zu den
+permissiven Lizenzen, ist von der Free Software Foundation als Freie
+Software sowie von der Open Source Initiative als Open Source Software
+Lizenz anerkannt und erlaubt weitgehende Freiheiten, etwa die Einbindung von
+CoreLog in eigene Produkte auch unter nicht-freien Lizenzen.</p>
+
+<p class="footer"><a href="/impressum/">Impressum</a></p>
+</div>
+</body>
+</html>
+
+
+
